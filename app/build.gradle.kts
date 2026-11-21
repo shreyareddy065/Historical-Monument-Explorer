@@ -3,7 +3,7 @@ import org.gradle.kotlin.dsl.implementation
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-//    id("com.google.gms.google-services")
+    id("com.google.gms.google-services")
 
 }
 
@@ -66,6 +66,10 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     implementation("androidx.compose:compose-bom:latest-version")
 
+    implementation("androidx.compose.material:material-icons-extended")
+
+    implementation("androidx.compose.material3:material3")
+    implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("androidx.compose.material:material-icons-extended")
 
 }

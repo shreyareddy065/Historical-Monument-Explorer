@@ -2,8 +2,10 @@ package s3664707.shreyareddy.historicmonumentexplorer
 
 
 import android.R.attr.password
+import android.app.Activity
 import android.app.DatePickerDialog
 import android.content.Context
+import android.content.Intent
 import android.text.TextUtils.replace
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -52,6 +54,7 @@ import com.google.firebase.database.FirebaseDatabase
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import kotlin.jvm.java
 
 
 @Preview(showBackground = true)
@@ -295,7 +298,12 @@ fun SignUpScreen(navController: NavHostController) {
                                     accEmail,
                                     accPassword
                                 )
-                                registerUser(travellerDetails,context1,)
+                                registerUser(travellerDetails,context1, onRegistered = {
+                                    navController.navigate(AppRoutes.Login.route) {
+                                    popUpTo(AppRoutes.Register.route) { inclusive = true }
+                                }
+
+                                })
 
                             }
 
@@ -384,6 +392,8 @@ fun registerUser(travellerDetails: TravellerDetails, context: Context,onRegister
             if (task.isSuccessful) {
                 Toast.makeText(context, "You Registered Successfully", Toast.LENGTH_SHORT)
                     .show()
+
+
 
                 onRegistered.invoke()
 

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "186277547659",
+    "project_id": "hmeapp",
+    "storage_bucket": "hmeapp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:186277547659:android:0412d4530d5d997584ce8e",
+        "android_client_info": {
+          "package_name": "s3664707.shreyareddy.historicmonumentexplorer"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAmqtWEeaDhn3bs9ZBqCD-FN1V0AzJ6xR0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

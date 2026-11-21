@@ -190,7 +190,11 @@ fun LoginScreen(navController: NavHostController) {
 
                                 )
 
-                                loginUser(travellerDetails, context1)
+                                loginUser(travellerDetails, context1, onLoginSuccess = {
+                                    navController.navigate(AppRoutes.Home.route) {
+                                        popUpTo(AppRoutes.Login.route) { inclusive = true }
+                                    }
+                                })
 
                             }
 
@@ -266,9 +270,6 @@ fun loginUser(travellerDetails: TravellerDetails, context: Context, onLoginSucce
             if (dbData != null) {
                 if (dbData.password == travellerDetails.password) {
 
-//                    AppUserData.saveLoginStatus(context, true)
-//                    AppUserData.saveUserName(context, dbData.name)
-//                    AppUserData.saveUserEmail(context, dbData.emailid)
                     Toast.makeText(context, "Login Successful", Toast.LENGTH_SHORT).show()
 
                     onLoginSuccess.invoke()

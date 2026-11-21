@@ -189,6 +189,10 @@ fun MyAppNavGraph() {
             SignUpScreen(navController = navController)
         }
 
+        composable(AppRoutes.Home.route) {
+            MonumentHomeScreen()
+        }
+
 
 
     }
