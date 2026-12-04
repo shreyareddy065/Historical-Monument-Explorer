@@ -141,7 +141,7 @@ fun SplashScreenDesign() {
             )
 
             Text(
-                text = "Shreya Reddy",
+                text = "Shreya Bonthala",
                 color = colorResource(id = R.color.p3),
                 style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold),
                 modifier = Modifier.padding(bottom = 4.dp)
