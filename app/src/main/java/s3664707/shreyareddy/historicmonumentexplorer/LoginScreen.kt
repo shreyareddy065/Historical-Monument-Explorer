@@ -269,6 +269,10 @@ fun loginUser(travellerDetails: TravellerDetails, context: Context, onLoginSucce
 
                     Toast.makeText(context, "Login Successful", Toast.LENGTH_SHORT).show()
 
+                    AppUserData.saveLoginStatus(context, true)
+                    AppUserData.saveUserName(context, dbData.name)
+                    AppUserData.saveUserEmail(context, dbData.email)
+
                     onLoginSuccess.invoke()
 
                 } else {

@@ -32,9 +32,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import kotlinx.coroutines.delay
 import s3664707.shreyareddy.historicmonumentexplorer.ui.theme.HistoricMonumentTheme
 
@@ -62,11 +64,21 @@ fun SplashScreen(navController: NavController) {
         delay(3000)
 
 
+        if (AppUserData.getLoginStatus(context))
+        {
+            navController.navigate(AppRoutes.Home.route) {
+                popUpTo(AppRoutes.Splash.route) {
+                    inclusive = true
+                }
+            }
+        }else{
             navController.navigate(AppRoutes.Login.route) {
                 popUpTo(AppRoutes.Splash.route) {
                     inclusive = true
                 }
             }
+        }
+
 
 
 
@@ -190,9 +202,30 @@ fun MyAppNavGraph() {
         }
 
         composable(AppRoutes.Home.route) {
+//            MonumentHomeScreen()
+
             MonumentHomeScreen()
         }
 
+        composable(AppRoutes.Home.route) {
+            MonumentHomeScreen(
+                onMonumentClick = { name ->
+                    navController.navigate("monument_details/${android.net.Uri.encode(name)}")
+                }
+            )
+        }
+
+        composable(
+            route = "monument_details/{monumentName}",
+            arguments = listOf(
+                navArgument("monumentName") { type = NavType.StringType }
+            )
+        ) { entry ->
+            MonumentDetailsScreen(
+                monumentName = entry.arguments?.getString("monumentName").orEmpty(),
+                onBack = { navController.popBackStack() }
+            )
+        }
 
 
     }
