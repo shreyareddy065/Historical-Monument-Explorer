@@ -1,9 +1,6 @@
 package s3664707.shreyareddy.historicmonumentexplorer
 
-import android.R.attr.contentDescription
-import android.R.attr.password
 import android.content.Context
-import kotlin.jvm.java
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
