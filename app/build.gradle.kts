@@ -5,6 +5,9 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     id("com.google.gms.google-services")
 
+    id("com.google.devtools.ksp")
+
+
 }
 
 android {
@@ -74,5 +77,10 @@ dependencies {
 
 //    implementation("io.coil-kt.coil3:coil-compose:3.6.3")
 //    implementation("io.coil-kt.coil3:coil-network-okhttp:3.6.3")
+
+    val roomVersion = "2.7.0-alpha11" // 👈 Upgrade this
+    implementation("androidx.room:room-runtime:$roomVersion")
+    ksp("androidx.room:room-compiler:$roomVersion")
+    implementation("androidx.room:room-ktx:$roomVersion")
 
 }

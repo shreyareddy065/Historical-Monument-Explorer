@@ -46,9 +46,11 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import android.util.Log
+import androidx.compose.foundation.layout.PaddingValues
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import s3664707.shreyareddy.historicmonumentexplorer.searchplaces.SearchMonument
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
@@ -107,14 +109,19 @@ private val sampleMonuments = listOf(
 fun MonumentHomeScreen(
     onMonumentClick: (String) -> Unit = {},
     onSeeAllClick: (String) -> Unit = {},
+    onExploreClick: () -> Unit = {},
+    onSearchClick: () -> Unit = {},
+    onSavedClick: () -> Unit = {},
     onNearbyClick: () -> Unit = {},
-    onProfileClick: () -> Unit = {}
+    onProfileClick: () -> Unit = {},
+    onMonumentsLoaded: (List<SearchMonument>) -> Unit = {}
 ) {
     var query by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf("All") }
     var popularMonuments by remember { mutableStateOf(emptyList<Monument>()) }
     var isLoadingPopular by remember { mutableStateOf(true) }
     var popularLoadFailed by remember { mutableStateOf(false) }
+
     LaunchedEffect(Unit) {
         try {
             popularMonuments = fetchPopularMonuments()
@@ -126,11 +133,34 @@ fun MonumentHomeScreen(
             isLoadingPopular = false
         }
     }
+
     val monuments = popularMonuments.ifEmpty { sampleMonuments }
+
+    // Keep the NavHost's Search screen supplied with the latest monument list.
+    LaunchedEffect(monuments) {
+        onMonumentsLoaded(
+            monuments.map { monument ->
+                SearchMonument(
+                    name = monument.name,
+                    location = monument.location,
+                    period = monument.period,
+                    category = monument.category,
+                    imageUrl = monument.imageUrl,
+                    description = monument.description
+                )
+            }
+        )
+    }
+
     val categories = listOf("All", "Fort", "Temple", "Mughal", "Cave", "Palace")
     val filtered = monuments.filter { monument ->
-        val matchesQuery = query.isBlank() || monument.name.contains(query, true) || monument.location.contains(query, true)
-        val matchesCategory = selectedCategory == "All" || monument.category == selectedCategory
+        val matchesQuery =
+            query.isBlank() ||
+                    monument.name.contains(query, true) ||
+                    monument.location.contains(query, true)
+        val matchesCategory =
+            selectedCategory == "All" || monument.category == selectedCategory
+
         matchesQuery && matchesCategory
     }
 
@@ -145,12 +175,16 @@ fun MonumentHomeScreen(
             ) {
                 HomeHeader(onProfileClick)
                 SearchField(query = query, onQueryChange = { query = it })
-                CategoryRow(categories, selectedCategory) { selectedCategory = it }
+                CategoryRow(categories, selectedCategory) {
+                    selectedCategory = it
+                }
 
                 if (query.isBlank() && selectedCategory == "All") {
                     SectionHeading("Featured this week", "Editor’s pick")
                     val featured = monuments.first()
-                    FeaturedMonumentCard(featured) { onMonumentClick(featured.name) }
+                    FeaturedMonumentCard(featured) {
+                        onMonumentClick(featured.name)
+                    }
 
                     Row(
                         modifier = Modifier
@@ -163,37 +197,92 @@ fun MonumentHomeScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text("📍", fontSize = 25.sp)
-                        Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                            Text("Explore near you", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                            Text("Find historic places around your location", color = Color(0xFFDDE6DC), fontSize = 12.sp)
+                        Column(
+                            Modifier
+                                .weight(1f)
+                                .padding(start = 12.dp)
+                        ) {
+                            Text(
+                                "Explore near you",
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 16.sp
+                            )
+                            Text(
+                                "Find historic places around your location",
+                                color = Color(0xFFDDE6DC),
+                                fontSize = 12.sp
+                            )
                         }
                         Text("→", color = Color.White, fontSize = 22.sp)
                     }
 
-                    SectionHeading("Recently viewed", "See all") { onSeeAllClick("recent") }
-                    LazyRow(contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        items(monuments.take(3)) { monument -> CompactMonumentCard(monument) { onMonumentClick(monument.name) } }
+                    SectionHeading("Recently viewed", "See all") {
+                        onSeeAllClick("recent")
                     }
-                    SectionHeading("Popular places", "See all") { onSeeAllClick("popular") }
+
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = 20.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(monuments.take(3)) { monument ->
+                            CompactMonumentCard(monument) {
+                                onMonumentClick(monument.name)
+                            }
+                        }
+                    }
+
+                    SectionHeading("Popular places", "See all") {
+                        onSeeAllClick("popular")
+                    }
+
                     if (isLoadingPopular) {
-                        Text("Loading popular monuments…", color = MutedInk, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+                        Text(
+                            "Loading popular monuments…",
+                            color = MutedInk,
+                            fontSize = 12.sp,
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+                        )
                     } else if (popularLoadFailed) {
-                        Text("Couldn’t load places right now. Showing sample monuments.", color = MutedInk, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+                        Text(
+                            "Couldn’t load places right now. Showing sample monuments.",
+                            color = MutedInk,
+                            fontSize = 12.sp,
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+                        )
                     }
                 } else {
-                    SectionHeading(if (query.isBlank()) "$selectedCategory monuments" else "Search results", "${filtered.size} places")
+                    SectionHeading(
+                        if (query.isBlank()) "$selectedCategory monuments" else "Search results",
+                        "${filtered.size} places"
+                    )
                 }
 
                 if (filtered.isEmpty()) {
-                    Text("No monuments found. Try another name or category.", color = MutedInk, modifier = Modifier.padding(horizontal = 20.dp, vertical = 24.dp))
+                    Text(
+                        "No monuments found. Try another name or category.",
+                        color = MutedInk,
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 24.dp)
+                    )
                 } else {
                     filtered.forEach { monument ->
-                        MonumentListCard(monument) { onMonumentClick(monument.name) }
+                        MonumentListCard(monument) {
+                            onMonumentClick(monument.name)
+                        }
                     }
                 }
+
                 Spacer(Modifier.height(10.dp))
             }
-            BottomNavigationBar(onNearbyClick = onNearbyClick, onProfileClick = onProfileClick)
+
+            MonumentBottomNavigationBar(
+                selectedTab = MonumentTab.EXPLORE,
+                onExploreClick = onExploreClick,
+                onSearchClick = onSearchClick,
+                onSavedClick = onSavedClick,
+                onNearbyClick = onNearbyClick,
+                onProfileClick = onProfileClick
+            )
         }
     }
 }
@@ -384,7 +473,7 @@ private fun MonumentListCard(monument: Monument, onClick: () -> Unit) {
                 Text("Wikipedia source ↗", color = Terracotta, fontSize = 10.sp, modifier = Modifier.padding(top = 4.dp).clickable { uriHandler.openUri(url) })
             }
         }
-        Text("♡", color = Terracotta, fontSize = 21.sp, modifier = Modifier.padding(horizontal = 5.dp))
+        Text("→", color = Terracotta, fontSize = 21.sp, modifier = Modifier.padding(horizontal = 5.dp))
     }
 }
 
